@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📱 Manager Skoku · Reymi Studio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #0a0f0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            margin: 0;
+        }
+        #game-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            background: #1a1f1a;
+            box-shadow: 0 0 0 2px #3a3a3a;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            border-left: 6px solid #2e2e2e;
+            border-right: 6px solid #2e2e2e;
+            color: #e0e0e0;
+        }
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            height: 100%;
+        }
+        .screen.active {
+            display: flex;
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #2e2e2e;
+            letter-spacing: 1px;
+        }
+        h1 { font-size: 2.2rem; margin: 5px 0; }
+        h2 { font-size: 1.8rem; border-bottom: 2px solid #4a4a4a; padding-bottom: 5px; }
+        h3 { font-size: 1.3rem; }
+        .panel {
+            background: #252d25;
+            border-radius: 30px;
+            padding: 16px 12px;
+            border: 2px solid #4a4a4a;
+            box-shadow: inset 0 0 10px #0f0f0f, 0 5px 0 #1e1e1e;
+            color: #f0f0f0;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        button {
+            background: #3a4a3a;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #f0f0f0;
+            box-shadow: 0 6px 0 #1f2a1f, 0 4px 12px black;
+            transition: 0.07s;
+            cursor: pointer;
+            flex: 1 1 auto;
+            min-width: 120px;
+            border: 1px solid #6a6a6a;
+            touch-action: manipulation;
+        }
+        button:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #1f2a1f;
+        }
+        .button-small {
+            padding: 10px 12px;
+            font-size: 1rem;
+            min-width: auto;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .stat-box {
+            background: #2a3a2a;
+            border-radius: 20px;
+            padding: 10px 5px;
+            border: 1px solid #6a6a6a;
+        }
+        .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #c0c0c0;
+        }
+        .progress-bar {
+            background: #1e1e1e;
+            height: 20px;
+            border-radius: 40px;
+            overflow: hidden;
+            border: 1px solid #6a6a6a;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #7a4f4f;
+            width: 0%;
+        }
+        .slider-container {
+            background: #2a3a2a;
+            border-radius: 30px;
+            padding: 12px;
+        }
+        input[type=range] {
+            width: 100%;
+            margin: 8px 0;
+        }
+        .energy-bar {
+            background: #3a4a3a;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+        .menu-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 5px 0;
+        }
+        .footer {
+            margin-top: 10px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 2.2rem;
+            filter: drop-shadow(4px 4px 0 #2e2e2e);
+        }
+        #loading-animation {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.02); }
+        }
+        .small-text {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+        .athlete-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #4a4a4a;
+            padding: 5px 0;
+            font-size: 0.9rem;
+        }
+        .medal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .medal-category {
+            background: #2a3a2a;
+            border-radius: 16px;
+            padding: 8px;
+            text-align: center;
+        }
+        .player-badge {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #1e1e1e;
+            background: #1f2a1f;
+            padding: 10px 15px;
+            border-radius: 50px;
+            border: 2px solid #4a4a4a;
+            text-align: center;
+        }
+        .camp-counter {
+            display: inline-block;
+            background: #3a4a3a;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        #start-screen {
+            background: #000000;
+            justify-content: center;
+            align-items: center;
+        }
+        #start-screen h1 {
+            color: #ffffff;
+            font-size: 2.8rem;
+            text-shadow: none;
+            animation: fadeIn 2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .profile-buttons {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .profile-buttons button {
+            flex: 1;
+            min-width: 70px;
+            font-size: 0.9rem;
+            padding: 8px 5px;
+        }
+        .flag-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+        .injury-badge {
+            color: #ff6666;
+            font-weight: bold;
+        }
+        .share-box {
+            background: #2a3a2a;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 0.8rem;
+            word-break: break-all;
+            border: 1px solid #6a6a6a;
+            margin: 10px 0;
+        }
+        .achievement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #4a4a4a;
+            padding: 8px 0;
+        }
+        .achievement-name {
+            font-size: 0.9rem;
+        }
+        .achievement-points {
+            background: #3a4a3a;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+        }
+        .achievement-unlocked {
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+<div id="game-container">
+    <!-- START -->
+    <div id="start-screen" class="screen active">
+        <h1>REYMI STUDIO GAMES</h1>
+    </div>
+
+    <!-- Tworzenie zawodnika / wybór nicku -->
+    <div id="create-screen" class="screen">
+        <h2>🆕 NOWY ZAWODNIK</h2>
+        <div class="panel">
+            <div class="row"><label>Twój nick:</label> <input type="text" id="player-nick" value="Skoczek" maxlength="20" style="flex:2; padding:8px; background:#2a3a2a; color:white; border:1px solid #6a6a6a;"></div>
+            <div class="row"><label>Imię:</label> <input type="text" id="first-name" value="Michał" maxlength="12" style="flex:2; padding:8px; background:#2a3a2a; color:white; border:1px solid #6a6a6a;"></div>
+            <div class="row"><label>Nazwisko:</label> <input type="text" id="last-name" value="Kowalski" maxlength="16" style="flex:2; padding:8px; background:#2a3a2a; color:white; border:1px solid #6a6a6a;"></div>
+            <h3>Rozdaj <span id="points-total">0</span> pkt (w tym bonusy):</h3>
+            <div class="stats-grid">
+                <div class="stat-box">⚡ Szybkość <br> <span id="spd-val" class="value">1</span></div>
+                <div class="stat-box">💪 Siła <br> <span id="str-val" class="value">1</span></div>
+                <div class="stat-box">📐 Technika <br> <span id="tec-val" class="value">1</span></div>
+            </div>
+            <div>Pozostało: <span id="points-left">0</span></div>
+            <div class="menu-row">
+                <button class="button-small" id="add-spd">+ Szybkość</button>
+                <button class="button-small" id="add-str">+ Siła</button>
+                <button class="button-small" id="add-tec">+ Technika</button>
+            </div>
+            <button id="finish-create" style="margin-top:15px;">🔁 Rozpocznij karierę</button>
+        </div>
+    </div>
+
+    <!-- Menu główne -->
+    <div id="main-menu" class="screen">
+        <div class="player-badge" id="player-name-display">Michał Kowalski · 20</div>
+        <div class="panel">
+            <div class="row">💰 <span id="money-display">1000</span> zł</div>
+            <div class="row">🏅 rekord: <span id="record-display">0.00</span> m</div>
+            <div class="row">📊 stat: ⚡<span id="stat-spd">0.0</span> 💪<span id="stat-str">0.0</span> 📐<span id="stat-tec">0.0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="fatigue-bar" style="width:0%"></div></div>
+            <div class="small-text">😴 zmęczenie <span id="fatigue-value">0</span>%</div>
+        </div>
+        <div class="menu-row">
+            <button class="button-small" data-view="training">🏋️ Trening</button>
+            <button class="button-small" data-view="center">🏫 Centrum</button>
+            <button class="button-small" data-view="club">🏟️ Klub</button>
+            <button class="button-small" data-view="records">📜 Rekordy</button>
+            <button class="button-small" data-view="achievements">🏅 Osiągnięcia</button>
+        </div>
+        <div class="panel">
+            <div>📅 <span id="season-phase">Przygotowawczy</span> · <span id="phase-actions">4T/2O</span></div>
+            <div>🏕️ bonus: <span id="camp-bonus">brak</span> 
+                <span class="camp-counter" id="camp-count">Prep:4/4 Comp:0/2</span>
+            </div>
+            <button id="next-phase-btn" style="width:100%">➡️ Kolejna faza sezonu</button>
+        </div>
+        <div class="panel" style="margin-top:5px;">
+            <button id="share-stats-btn" class="button-small" style="width:100%;">📤 Udostępnij statystyki</button>
+        </div>
+    </div>
+
+    <!-- Trening z superkompensacją -->
+    <div id="training-screen" class="screen">
+        <h2>🏋️ TRENING</h2>
+        <div class="panel">
+            <div class="energy-bar">⚡ Energia: <span id="energy-left">100</span>% (max: <span id="max-energy">100</span>%)</div>
+            <div class="slider-container">
+                <label>⚡ Szybkość <span id="train-spd">34</span>%</label>
+                <input type="range" id="range-spd" min="0" max="100" value="34" step="1">
+                <label>💪 Siła <span id="train-str">33</span>%</label>
+                <input type="range" id="range-str" min="0" max="100" value="33" step="1">
+                <label>📐 Technika <span id="train-tec">33</span>%</label>
+                <input type="range" id="range-tec" min="0" max="100" value="33" step="1">
+                <div>Suma: <span id="train-sum">100</span>% (max <span id="max-sum">100</span>%)</div>
+                <div id="injury-risk" style="color: #ffaa66;"></div>
+            </div>
+
+            <!-- Profile treningowe -->
+            <div class="profile-buttons">
+                <button id="save-profile1" class="button-small">💾 Zapisz Profil 1</button>
+                <button id="save-profile2" class="button-small">💾 Zapisz Profil 2</button>
+                <button id="save-profile3" class="button-small">💾 Zapisz Profil 3</button>
+            </div>
+            <div class="profile-buttons">
+                <button id="load-profile1" class="button-small">📂 Profil 1</button>
+                <button id="load-profile2" class="button-small">📂 Profil 2</button>
+                <button id="load-profile3" class="button-small">📂 Profil 3</button>
+            </div>
+
+            <button id="do-training" style="margin:10px 0">⚡ Wykonaj trening</button>
+            <button id="camp-train-btn" style="background: #9e5e1a;">🏕️ Użyj obozu treningowego (zostało: <span id="prep-camp-left">4</span>)</button>
+            <button id="back-to-menu" class="button-small">🔙 Powrót</button>
+        </div>
+    </div>
+
+    <!-- Centrum szkoleniowe (z superkompensacją) -->
+    <div id="center-screen" class="screen">
+        <h2>🏫 Centrum szkoleniowe</h2>
+        <div class="panel">
+            <div>💰 <span id="center-money">1000</span> zł</div>
+            <div class="row">⚡ szybkość lvl <span id="lvl-spd">1</span> (koszt: <span id="cost-spd">100</span>)</div>
+            <button id="buy-spd" class="button-small">⚡ +1% treningu</button>
+            <div class="row">💪 siła lvl <span id="lvl-str">1</span> (koszt: <span id="cost-str">100</span>)</div>
+            <button id="buy-str" class="button-small">💪 +1% treningu</button>
+            <div class="row">📐 technika lvl <span id="lvl-tec">1</span> (koszt: <span id="cost-tec">100</span>)</div>
+            <button id="buy-tec" class="button-small">📐 +1% treningu</button>
+
+            <div id="versatile-row" style="display:none; margin-top:15px; border-top:2px solid #4a4a4a; padding-top:10px;">
+                <div class="row">🏋️ wszechstronny lvl <span id="lvl-vers">1</span> (koszt: <span id="cost-vers">500</span>)</div>
+                <button id="buy-vers" class="button-small">🔰 +1% do wszystkich treningów</button>
+            </div>
+
+            <div id="efficiency-row" style="display:none; margin-top:15px; border-top:2px solid #4a4a4a; padding-top:10px;">
+                <div class="row">📉 skuteczność lvl <span id="lvl-eff">1</span> (koszt: <span id="cost-eff">1000</span>)</div>
+                <button id="buy-eff" class="button-small">⚡ obniża koszt innych umiejętności</button>
+            </div>
+
+            <!-- Superkompensacja -->
+            <div id="supercomp-row" style="display:none; margin-top:15px; border-top:2px solid #4a4a4a; padding-top:10px;">
+                <div class="row">⚡ superkompensacja lvl <span id="lvl-super">1</span> (koszt: <span id="cost-super">5000</span>)</div>
+                <button id="buy-super" class="button-small">💪 +1% max energii (ryzyko kontuzji)</button>
+            </div>
+
+            <button id="back-menu" style="margin-top:15px;">🔙 Powrót</button>
+        </div>
+    </div>
+
+    <!-- Klub sportowy -->
+    <div id="club-screen" class="screen">
+        <h2>🏟️ Klub sportowy</h2>
+        <div class="panel">
+            <div>💰 <span id="club-money">1000</span> zł</div>
+            <div class="row">🏢 Siedziba lvl <span id="club-lvl">1</span> (dochód 1000/sezon)</div>
+            <button id="upgrade-hq">🏢 Ulepsz (koszt: <span id="hq-cost">1000</span>)</button>
+            <div class="row">🏟️ Stadion lvl <span id="stadium-lvl">1</span> (+1% do nagród/poziom)</div>
+            <button id="upgrade-stadium">🏟️ Ulepsz (koszt: <span id="stadium-cost">1000</span>)</button>
+            <div class="row">💆 Odnowa lvl <span id="regen-lvl">1</span> (-1% zmęczenia z treningu)</div>
+            <button id="upgrade-regen">💆 Ulepsz (koszt: <span id="regen-cost">1000</span>)</button>
+            
+            <div class="row">🕵️ Skaut lvl <span id="scout-lvl">1</span> (+1 pkt startowy)</div>
+            <button id="upgrade-scout">🕵️ Ulepsz (koszt: <span id="scout-cost">100</span>)</button>
+
+            <div class="row">🏨 Hotel lvl <span id="hotel-lvl">1</span> (+10% do obozów)</div>
+            <button id="upgrade-hotel">🏨 Ulepsz (koszt: <span id="hotel-cost">10000</span>)</button>
+
+            <button id="back-menu-club">🔙 Powrót</button>
+        </div>
+    </div>
+
+    <!-- Rekordy -->
+    <div id="records-screen" class="screen">
+        <h2>📜 Rekordy i Medale</h2>
+        <div class="panel">
+            <div>🇵🇱 MP: <span id="mp-ach">brak</span></div>
+            <div>🇪🇺 ME: <span id="eu-ach">brak</span></div>
+            <div>🌍 MŚ: <span id="world-ach">brak</span></div>
+            <div>🥇 IO: <span id="olympic-ach">brak</span></div>
+            <div>📋 Liga: <span id="league-display">5</span></div>
+            <div style="margin-top:15px;">🏅 Medale:</div>
+            <div class="medal-grid">
+                <div class="medal-category">🇵🇱 MP<br>🥇<span id="mp-gold">0</span> 🥈<span id="mp-silver">0</span> 🥉<span id="mp-bronze">0</span></div>
+                <div class="medal-category">🇪🇺 ME<br>🥇<span id="eu-gold">0</span> 🥈<span id="eu-silver">0</span> 🥉<span id="eu-bronze">0</span></div>
+                <div class="medal-category">🌍 MŚ<br>🥇<span id="wc-gold">0</span> 🥈<span id="wc-silver">0</span> 🥉<span id="wc-bronze">0</span></div>
+                <div class="medal-category">🥇 IO<br>🥇<span id="io-gold">0</span> 🥈<span id="io-silver">0</span> 🥉<span id="io-bronze">0</span></div>
+            </div>
+            <div style="margin-top:10px;">✨ Bonus punktowy: <span id="achievement-bonus">0</span></div>
+            <button id="back-menu-records">🔙 Powrót</button>
+        </div>
+    </div>
+
+    <!-- Osiągnięcia -->
+    <div id="achievements-screen" class="screen">
+        <h2>🏅 Osiągnięcia</h2>
+        <div class="panel">
+            <div style="text-align:center; margin-bottom:10px;">Punkty Chwały: <span id="glory-points">0</span></div>
+            <div id="achievements-list" style="max-height:300px; overflow-y:auto;"></div>
+            <button id="back-menu-achievements">🔙 Powrót</button>
+        </div>
+    </div>
+
+    <!-- Zawody ligowe (z wiatrem) -->
+    <div id="competition-screen" class="screen">
+        <h2>🏆 ZAWODY LIGOWE</h2>
+        <div id="comp-details" class="panel"></div>
+        <div style="display: flex; gap: 8px;">
+            <button id="simulate-competition" style="flex:2;">▶️ Rozegraj</button>
+            <button id="camp-meet-btn" style="flex:1; background: #9e5e1a;">🏕️ Obozów: <span id="comp-camp-left">5</span></button>
+        </div>
+        <div id="comp-result" class="panel" style="margin-top:8px;"></div>
+        <div id="wind-info-comp" class="small-text" style="margin-top:5px;"></div>
+        <button id="back-from-comp">🔙 Koniec</button>
+    </div>
+
+    <!-- Mistrzostwa (z flagami i nazwiskami) -->
+    <div id="championship-screen" class="screen">
+        <h2 id="champ-title">🏆 MISTRZOSTWA</h2>
+        <div id="champ-list" class="panel" style="max-height:200px; overflow-y:auto;"></div>
+        <div class="panel" id="champ-controls">
+            <div>Runda: <span id="champ-round">eliminacje</span> · Skok <span id="champ-attempt-nr">1</span>/3</div>
+            <div>🌬️ Wiatr: <span id="wind-info">0.0 m/s</span></div>
+            <button id="champ-jump-btn">🦵 Wykonaj kolejkę skoków</button>
+            <div id="champ-last-jump"></div>
+        </div>
+        <button id="back-from-champ">🔙 Przerwij</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- Stan gry ----------
+    let player = {
+        firstName: 'Michał',
+        lastName: 'Kowalski',
+        age: 20,
+        speed: 1,
+        strength: 1,
+        technique: 1,
+        money: 1000,
+        record: 0,
+        fatigue: 0,
+        achievements: { mp: false, eu: false, wc: false, olympic: false },
+        league: 5,
+        lastResult: 0,
+        bestThisSeason: 0,
+        nick: 'Skoczek',
+        totalWins: 0,          // liczba zwycięstw w zawodach ligowych
+        trainingsCount: 0,     // liczba wykonanych treningów
+        totalSpent: 0          // suma wydanych pieniędzy na ulepszenia
+    };
+
+    let medalsDetail = {
+        mp: { gold:0, silver:0, bronze:0 },
+        eu: { gold:0, silver:0, bronze:0 },
+        wc: { gold:0, silver:0, bronze:0 },
+        olympic: { gold:0, silver:0, bronze:0 }
+    };
+
+    // Osiągnięcia
+    let achievements = {
+        // lista flag i czy zdobyte
+        '6m': false, '7m': false, '8m': false, '9m': false,
+        'win1': false, 'win10': false, 'win50': false,
+        'mpMedal': false, 'mpGold': false,
+        'euMedal': false, 'euGold': false,
+        'wcMedal': false, 'wcGold': false,
+        'ioMedal': false, 'ioGold': false,
+        'allGold': false,
+        'seasons10': false, 'seasons20': false,
+        'train100': false, 'train500': false,
+        'spent100k': false, 'spent1M': false,
+        'stat50': false, 'stat70': false, 'stat90': false, 'stat110': false,
+        'medals10': false, 'medals30': false, 'medals50': false,
+        'record8_5': false
+    };
+
+    let gloryPoints = 0; // waluta za osiągnięcia
+
+    // Funkcja do odblokowywania osiągnięć
+    function unlockAchievement(id, points) {
+        if (!achievements[id]) {
+            achievements[id] = true;
+            gloryPoints += points;
+            saveGame();
+            alert(`🏅 Osiągnięcie zdobyte! +${points} punktów chwały.`);
+        }
+    }
+
+    // Funkcja sprawdzająca wszystkie osiągnięcia (wywoływana po różnych akcjach)
+    function checkAllAchievements() {
+        // Skoki
+        if (player.record >= 6.0 && !achievements['6m']) unlockAchievement('6m', 10);
+        if (player.record >= 7.0 && !achievements['7m']) unlockAchievement('7m', 15);
+        if (player.record >= 8.0 && !achievements['8m']) unlockAchievement('8m', 20);
+        if (player.record >= 9.0 && !achievements['9m']) unlockAchievement('9m', 30);
+
+        // Zwycięstwa ligowe
+        if (player.totalWins >= 1 && !achievements['win1']) unlockAchievement('win1', 10);
+        if (player.totalWins >= 10 && !achievements['win10']) unlockAchievement('win10', 20);
+        if (player.totalWins >= 50 && !achievements['win50']) unlockAchievement('win50', 30);
+
+        // Medale
+        let totalMedals = medalsDetail.mp.gold+medalsDetail.mp.silver+medalsDetail.mp.bronze +
+                          medalsDetail.eu.gold+medalsDetail.eu.silver+medalsDetail.eu.bronze +
+                          medalsDetail.wc.gold+medalsDetail.wc.silver+medalsDetail.wc.bronze +
+                          medalsDetail.olympic.gold+medalsDetail.olympic.silver+medalsDetail.olympic.bronze;
+
+        if (totalMedals >= 10 && !achievements['medals10']) unlockAchievement('medals10', 20);
+        if (totalMedals >= 30 && !achievements['medals30']) unlockAchievement('medals30', 30);
+        if (totalMedals >= 50 && !achievements['medals50']) unlockAchievement('medals50', 40);
+
+        // Konkretne medale
+        if (medalsDetail.mp.gold+medalsDetail.mp.silver+medalsDetail.mp.bronze > 0 && !achievements['mpMedal']) unlockAchievement('mpMedal', 15);
+        if (medalsDetail.mp.gold > 0 && !achievements['mpGold']) unlockAchievement('mpGold', 20);
+        if (medalsDetail.eu.gold+medalsDetail.eu.silver+medalsDetail.eu.bronze > 0 && !achievements['euMedal']) unlockAchievement('euMedal', 20);
+        if (medalsDetail.eu.gold > 0 && !achievements['euGold']) unlockAchievement('euGold', 25);
+        if (medalsDetail.wc.gold+medalsDetail.wc.silver+medalsDetail.wc.bronze > 0 && !achievements['wcMedal']) unlockAchievement('wcMedal', 25);
+        if (medalsDetail.wc.gold > 0 && !achievements['wcGold']) unlockAchievement('wcGold', 30);
+        if (medalsDetail.olympic.gold+medalsDetail.olympic.silver+medalsDetail.olympic.bronze > 0 && !achievements['ioMedal']) unlockAchievement('ioMedal', 30);
+        if (medalsDetail.olympic.gold > 0 && !achievements['ioGold']) unlockAchievement('ioGold', 40);
+
+        // Wszystkie złote w jednej karierze
+        if (medalsDetail.mp.gold > 0 && medalsDetail.eu.gold > 0 && medalsDetail.wc.gold > 0 && medalsDetail.olympic.gold > 0 && !achievements['allGold']) {
+            unlockAchievement('allGold', 50);
+        }
+
+        // Sezony
+        if (season.year >= 10 && !achievements['seasons10']) unlockAchievement('seasons10', 15);
+        if (season.year >= 20 && !achievements['seasons20']) unlockAchievement('seasons20', 25);
+
+        // Treningi
+        if (player.trainingsCount >= 100 && !achievements['train100']) unlockAchievement('train100', 10);
+        if (player.trainingsCount >= 500 && !achievements['train500']) unlockAchievement('train500', 20);
+
+        // Wydatki
+        if (player.totalSpent >= 100000 && !achievements['spent100k']) unlockAchievement('spent100k', 15);
+        if (player.totalSpent >= 1000000 && !achievements['spent1M']) unlockAchievement('spent1M', 30);
+
+        // Poziomy statystyk
+        let maxStat = Math.max(player.speed, player.strength, player.technique);
+        if (maxStat >= 50 && !achievements['stat50']) unlockAchievement('stat50', 15);
+        if (maxStat >= 70 && !achievements['stat70']) unlockAchievement('stat70', 20);
+        if (maxStat >= 90 && !achievements['stat90']) unlockAchievement('stat90', 25);
+        if (maxStat >= 110 && !achievements['stat110']) unlockAchievement('stat110', 30);
+
+        // Rekord życiowy 8.5m
+        if (player.record >= 8.5 && !achievements['record8_5']) unlockAchievement('record8_5', 25);
+    }
+
+    let upgrades = {
+        speedLevel: 1,
+        strengthLevel: 1,
+        techLevel: 1,
+        versatileLevel: 1,
+        efficiencyLevel: 1,
+        supercompLevel: 1
+    };
+
+    let club = {
+        hqLevel: 1,
+        stadiumLevel: 1,
+        regenLevel: 1,
+        scoutLevel: 1,
+        hotelLevel: 1
+    };
+
+    let season = {
+        phase: 'preparation',
+        prepTrainLeft: 4,
+        prepCampLeft: 2,
+        compTrainLeft: 2,
+        compMeetsLeft: 5,
+        compCampLeft: 2,
+        campBonus: null,
+        year: 1,
+        championshipQueue: []
+    };
+
+    let currentChamp = {
+        type: null,
+        athletes: [],
+        round: 'qual',
+        attempt: 0,
+        finalAttempt: 0,
+        finalists: [],
+    };
+
+    let trainingAlloc = { spd: 34, str: 33, tec: 33 };
+    let savedProfiles = [
+        { spd: 34, str: 33, tec: 33 },
+        { spd: 34, str: 33, tec: 33 },
+        { spd: 34, str: 33, tec: 33 }
+    ];
+
+    let creationState = {
+        spd: 1,
+        str: 1,
+        tec: 1,
+        points: 0
+    };
+
+    // ---------- Funkcje zapisu/odczytu ----------
+    function saveGame() {
+        let gameState = {
+            player,
+            medalsDetail,
+            upgrades,
+            club,
+            season,
+            savedProfiles,
+            trainingAlloc,
+            achievements,
+            gloryPoints
+        };
+        localStorage.setItem('skokManagerSave', JSON.stringify(gameState));
+    }
+
+    function loadGame() {
+        let saved = localStorage.getItem('skokManagerSave');
+        if (saved) {
+            try {
+                let data = JSON.parse(saved);
+                player = data.player;
+                medalsDetail = data.medalsDetail;
+                upgrades = data.upgrades;
+                club = data.club;
+                season = data.season;
+                savedProfiles = data.savedProfiles || savedProfiles;
+                trainingAlloc = data.trainingAlloc || trainingAlloc;
+                achievements = data.achievements || achievements;
+                gloryPoints = data.gloryPoints || 0;
+                // Ustaw suwaki
+                document.getElementById('range-spd').value = trainingAlloc.spd;
+                document.getElementById('range-str').value = trainingAlloc.str;
+                document.getElementById('range-tec').value = trainingAlloc.tec;
+                updateSliders();
+                return true;
+            } catch(e) {
+                console.error('Błąd wczytywania zapisu', e);
+            }
+        }
+        return false;
+    }
+
+    // ---------- Dla mistrzostw: kraje i nazwiska ----------
+    const countries = {
+        pl: { flag: '🇵🇱', names: ['Nowak', 'Wiśniewski', 'Kowalczyk', 'Kamiński', 'Lewandowski', 'Zieliński', 'Szymański', 'Woźniak', 'Dąbrowski', 'Kozłowski', 'Jankowski', 'Mazur', 'Kwiatkowski', 'Krawczyk', 'Piotrowski', 'Grabowski', 'Nowakowski', 'Pawłowski', 'Michalski', 'Wróbel'] },
+        de: { flag: '🇩🇪', names: ['Schmidt', 'Müller', 'Fischer', 'Weber', 'Schulz', 'Wagner', 'Becker', 'Hoffmann', 'Koch', 'Richter'] },
+        fr: { flag: '🇫🇷', names: ['Dupont', 'Martin', 'Bernard', 'Petit', 'Robert', 'Richard', 'Durand', 'Moreau', 'Simon', 'Laurent'] },
+        it: { flag: '🇮🇹', names: ['Rossi', 'Ferrari', 'Bianchi', 'Romano', 'Colombo', 'Ricci', 'Marino', 'Greco', 'Bruno', 'Gallo'] },
+        es: { flag: '🇪🇸', names: ['García', 'Rodríguez', 'González', 'Fernández', 'López', 'Martínez', 'Sánchez', 'Pérez', 'Gómez', 'Jiménez'] },
+        uk: { flag: '🇬🇧', names: ['Smith', 'Jones', 'Williams', 'Brown', 'Taylor', 'Davies', 'Evans', 'Thomas', 'Johnson', 'Roberts'] },
+        se: { flag: '🇸🇪', names: ['Andersson', 'Johansson', 'Karlsson', 'Nilsson', 'Eriksson', 'Larsson', 'Olsson', 'Persson', 'Svensson', 'Gustafsson'] },
+        no: { flag: '🇳🇴', names: ['Hansen', 'Johansen', 'Olsen', 'Larsen', 'Andersen', 'Pedersen', 'Nilsen', 'Kristiansen', 'Jensen', 'Karlsen'] },
+        fi: { flag: '🇫🇮', names: ['Korhonen', 'Virtanen', 'Mäkinen', 'Nieminen', 'Mäkelä', 'Hämäläinen', 'Laine', 'Heikkinen', 'Koskinen', 'Järvinen'] },
+        nl: { flag: '🇳🇱', names: ['Jansen', 'de Jong', 'de Vries', 'van Dijk', 'Bakker', 'Visser', 'Smit', 'Meijer', 'Mulder', 'de Boer'] },
+        us: { flag: '🇺🇸', names: ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez'] },
+        cn: { flag: '🇨🇳', names: ['Li', 'Wang', 'Zhang', 'Liu', 'Chen', 'Yang', 'Huang', 'Zhao', 'Wu', 'Zhou'] },
+        jp: { flag: '🇯🇵', names: ['Sato', 'Suzuki', 'Takahashi', 'Tanaka', 'Watanabe', 'Ito', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Kato'] },
+        br: { flag: '🇧🇷', names: ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes'] },
+        au: { flag: '🇦🇺', names: ['Smith', 'Jones', 'Williams', 'Brown', 'Wilson', 'Taylor', 'Johnson', 'White', 'Martin', 'Anderson'] },
+        za: { flag: '🇿🇦', names: ['Botha', 'Smit', 'van der Merwe', 'Jacobs', 'Nel', 'Fourie', 'du Plessis', 'Venter', 'Coetzee', 'Meyer'] },
+        ru: { flag: '🇷🇺', names: ['Ivanov', 'Smirnov', 'Kuznetsov', 'Popov', 'Vasiliev', 'Petrov', 'Sokolov', 'Mikhailov', 'Novikov', 'Fedorov'] },
+        in: { flag: '🇮🇳', names: ['Kumar', 'Singh', 'Sharma', 'Verma', 'Patel', 'Yadav', 'Reddy', 'Gupta', 'Mehta', 'Malhotra'] }
+    };
+
+    function getRandomAthleteNameAndFlag(type) {
+        if (type === 'mp') {
+            let country = countries.pl;
+            let name = country.names[Math.floor(Math.random() * country.names.length)];
+            return { name, flag: country.flag };
+        } else if (type === 'eu') {
+            let euroCountries = ['de', 'fr', 'it', 'es', 'uk', 'se', 'no', 'fi', 'nl'];
+            let countryCode = euroCountries[Math.floor(Math.random() * euroCountries.length)];
+            let country = countries[countryCode];
+            let name = country.names[Math.floor(Math.random() * country.names.length)];
+            return { name, flag: country.flag };
+        } else {
+            let worldCountries = ['de', 'fr', 'it', 'es', 'uk', 'se', 'no', 'fi', 'nl', 'us', 'cn', 'jp', 'br', 'au', 'za', 'ru', 'in'];
+            let countryCode = worldCountries[Math.floor(Math.random() * worldCountries.length)];
+            let country = countries[countryCode];
+            let name = country.names[Math.floor(Math.random() * country.names.length)];
+            return { name, flag: country.flag };
+        }
+    }
+
+    // ---------- Funkcje pomocniczne ----------
+    function getBonusPointsFromMedals() {
+        // Liczymy sumę medali: za 5 medali MP = 1 pkt, ME=1 pkt, MŚ=2 pkt, IO=3 pkt
+        let total = 0;
+        total += Math.floor((medalsDetail.mp.gold + medalsDetail.mp.silver + medalsDetail.mp.bronze) / 5); // MP 1 pkt za 5 medali
+        total += medalsDetail.eu.gold + medalsDetail.eu.silver + medalsDetail.eu.bronze; // ME 1 pkt za każdy (zgodnie z wcześniejszym)
+        total += (medalsDetail.wc.gold + medalsDetail.wc.silver + medalsDetail.wc.bronze) * 2; // MŚ 2 pkt za każdy
+        total += (medalsDetail.olympic.gold + medalsDetail.olympic.silver + medalsDetail.olympic.bronze) * 3; // IO 3 pkt za każdy
+        return total;
+    }
+
+    function getStartPoints() {
+        // Punkty ze skauta + bonusy z medali
+        let scoutBonus = club.scoutLevel - 1;
+        let medalBonus = getBonusPointsFromMedals();
+        return scoutBonus + medalBonus;
+    }
+
+    function getHotelBonus() {
+        return 1 + (club.hotelLevel - 1) * 0.1;
+    }
+
+    function getTrainingEfficiency(statLevel) {
+        // Nowe zasady: dla poziomów 50-69 mnożnik 0.5; 70-89: 0.7; 90-109: 0.9; 110+: 1.0
+        if (statLevel >= 110) return 1.0;
+        if (statLevel >= 90) return 0.9;
+        if (statLevel >= 70) return 0.7;
+        if (statLevel >= 50) return 0.5;
+        return 1.0;
+    }
+
+    function getMaxEnergySum() {
+        return 100 + (upgrades.supercompLevel - 1);
+    }
+
+    function generateWind(meetType = 'league') {
+        let min = -2, max = 2;
+        if (meetType !== 'league') {
+            let rand = Math.random();
+            if (rand < 0.3) { min = -1.5; max = 0.5; }
+            else if (rand < 0.6) { min = 0.5; max = 1.8; }
+            else if (rand < 0.8) { min = -2.0; max = -0.2; }
+            else { min = -1.0; max = 2.0; }
+        } else {
+            let r = Math.random();
+            if (r < 0.25) { min = -2; max = 0; }
+            else if (r < 0.5) { min = 0; max = 2; }
+            else if (r < 0.75) { min = -1; max = 1; }
+            else { min = -2; max = 2; }
+        }
+        let wind = min + Math.random() * (max - min);
+        return Math.round(wind * 10) / 10;
+    }
+
+    function applyWind(jump, wind) {
+        return jump + wind * 0.1;
+    }
+
+    function generateJumpWithWind(ignoreFatigue = false, forPlayer = true, customPotential = null, meetType = 'league') {
+        let wind = generateWind(meetType);
+        let jump;
+        if (!forPlayer && customPotential !== null) {
+            let variation = 0.98 + Math.random() * 0.04;
+            jump = customPotential * variation;
+        } else {
+            let spd = forPlayer ? player.speed : 50 + Math.random()*30;
+            let str = forPlayer ? player.strength : 50 + Math.random()*30;
+            let tec = forPlayer ? player.technique : 50 + Math.random()*30;
+            let range = getJumpRange(spd, str, tec);
+            // Losowanie błędu: 20% spalony, 10% przebiegnięcie, 70% normalny
+            let rand = Math.random();
+            if (rand < 0.2) {
+                jump = 0; // spalony
+            } else if (rand < 0.3) {
+                // skok z przebiegnięciem: 2m krótszy
+                jump = range.min + Math.random() * (range.max - range.min) - 2;
+                if (jump < 4.0) jump = 4.0;
+            } else {
+                jump = range.min + Math.random() * (range.max - range.min);
+            }
+        }
+        if (forPlayer && !ignoreFatigue && jump !== 0) {
+            jump -= player.fatigue * 0.01;
+        }
+        if (jump !== 0) {
+            jump = applyWind(jump, wind);
+        }
+        if (jump === 0) {
+            return { jump: 0, wind };
+        } else {
+            return { jump: Math.max(4.0, jump), wind };
+        }
+    }
+
+    function computeBaseResult(spd, str, tec) {
+        let weighted = spd * 0.38 + str * 0.32 + tec * 0.30;
+        let base = 6.0 + (weighted - 10) * (3.0 / 90.0);
+        if (spd+str+tec === 0) base = 4.0;
+        let totalStat = spd + str + tec;
+        let curr = totalStat > 0 ? [spd/totalStat*100, str/totalStat*100, tec/totalStat*100] : [33,33,34];
+        let opt = [38,32,30];
+        let dev = 0;
+        for (let i=0;i<3;i++) dev += Math.abs(curr[i] - opt[i]);
+        dev /= 100;
+        let penalty = dev * 0.6;
+        base -= penalty;
+        if (player.age > 28) {
+            base -= (player.age - 28) * 0.35;
+        }
+        return Math.max(4.0, base);
+    }
+
+    function getJumpRange(spd, str, tec) {
+        let base = computeBaseResult(spd, str, tec);
+        let totalStat = spd + str + tec;
+        let curr = totalStat > 0 ? [spd/totalStat*100, str/totalStat*100, tec/totalStat*100] : [33,33,34];
+        let opt = [38,32,30];
+        let dev = 0;
+        for (let i=0;i<3;i++) dev += Math.abs(curr[i] - opt[i]);
+        let spread = 0.1 + dev * 0.006;
+        let min = base - spread/2;
+        let max = base + spread/2;
+        return { min, max, base };
+    }
+
+    function updateUI() {
+        document.getElementById('money-display').innerText = Math.floor(player.money);
+        document.getElementById('stat-spd').innerText = player.speed.toFixed(1);
+        document.getElementById('stat-str').innerText = player.strength.toFixed(1);
+        document.getElementById('stat-tec').innerText = player.technique.toFixed(1);
+        document.getElementById('fatigue-value').innerText = player.fatigue.toFixed(0);
+        document.getElementById('fatigue-bar').style.width = Math.min(player.fatigue,100) + '%';
+        document.getElementById('record-display').innerText = player.record.toFixed(2);
+        document.getElementById('player-name-display').innerText = player.firstName + ' ' + player.lastName + ' · ' + player.age;
+
+        let phaseText = season.phase === 'preparation' ? 'Przygotowawczy' : (season.phase === 'competition' ? 'Startowy' : '🏆 Mistrzowski');
+        let actions = '';
+        if (season.phase === 'preparation') {
+            actions = `${season.prepTrainLeft}T / ${season.prepCampLeft}O`;
+        } else if (season.phase === 'competition') {
+            actions = `${season.compTrainLeft}T / ${season.compMeetsLeft}Z / ${season.compCampLeft}Ob`;
+        } else {
+            actions = 'mistrzostwa';
+        }
+        document.getElementById('season-phase').innerText = phaseText;
+        document.getElementById('phase-actions').innerText = actions;
+        document.getElementById('camp-count').innerText = `Prep:${season.prepCampLeft}/4 Comp:${season.compCampLeft}/2`;
+
+        let campBonusText = 'brak';
+        if (season.campBonus) {
+            campBonusText = season.campBonus.type === 'train' ? '+20% trening' : '+10cm zawody';
+        }
+        document.getElementById('camp-bonus').innerText = campBonusText;
+
+        updateLeague();
+        document.getElementById('league-display').innerText = player.league;
+
+        document.getElementById('mp-ach').innerText = player.achievements.mp ? '✅' : 'brak';
+        document.getElementById('eu-ach').innerText = player.achievements.eu ? '✅' : 'brak';
+        document.getElementById('world-ach').innerText = player.achievements.wc ? '✅' : 'brak';
+        document.getElementById('olympic-ach').innerText = player.achievements.olympic ? '✅' : 'brak';
+        
+        document.getElementById('mp-gold').innerText = medalsDetail.mp.gold;
+        document.getElementById('mp-silver').innerText = medalsDetail.mp.silver;
+        document.getElementById('mp-bronze').innerText = medalsDetail.mp.bronze;
+        document.getElementById('eu-gold').innerText = medalsDetail.eu.gold;
+        document.getElementById('eu-silver').innerText = medalsDetail.eu.silver;
+        document.getElementById('eu-bronze').innerText = medalsDetail.eu.bronze;
+        document.getElementById('wc-gold').innerText = medalsDetail.wc.gold;
+        document.getElementById('wc-silver').innerText = medalsDetail.wc.silver;
+        document.getElementById('wc-bronze').innerText = medalsDetail.wc.bronze;
+        document.getElementById('io-gold').innerText = medalsDetail.olympic.gold;
+        document.getElementById('io-silver').innerText = medalsDetail.olympic.silver;
+        document.getElementById('io-bronze').innerText = medalsDetail.olympic.bronze;
+
+        // Bonus z medali
+        document.getElementById('achievement-bonus').innerText = getBonusPointsFromMedals();
+
+        document.getElementById('center-money').innerText = Math.floor(player.money);
+        document.getElementById('lvl-spd').innerText = upgrades.speedLevel;
+        document.getElementById('lvl-str').innerText = upgrades.strengthLevel;
+        document.getElementById('lvl-tec').innerText = upgrades.techLevel;
+
+        function discountedCost(base, level) {
+            let divisor = 2 * upgrades.efficiencyLevel;
+            return Math.max(1, Math.floor(base / divisor));
+        }
+        let baseSpd = 100 * Math.pow(2, upgrades.speedLevel-1);
+        document.getElementById('cost-spd').innerText = discountedCost(baseSpd, upgrades.speedLevel);
+        let baseStr = 100 * Math.pow(2, upgrades.strengthLevel-1);
+        document.getElementById('cost-str').innerText = discountedCost(baseStr, upgrades.strengthLevel);
+        let baseTec = 100 * Math.pow(2, upgrades.techLevel-1);
+        document.getElementById('cost-tec').innerText = discountedCost(baseTec, upgrades.techLevel);
+
+        if (upgrades.speedLevel >=5 && upgrades.strengthLevel >=5 && upgrades.techLevel >=5) {
+            document.getElementById('versatile-row').style.display = 'block';
+            document.getElementById('lvl-vers').innerText = upgrades.versatileLevel;
+            document.getElementById('cost-vers').innerText = 500 * Math.pow(2, upgrades.versatileLevel-1);
+        } else {
+            document.getElementById('versatile-row').style.display = 'none';
+        }
+
+        if (upgrades.versatileLevel >= 8) {
+            document.getElementById('efficiency-row').style.display = 'block';
+            document.getElementById('lvl-eff').innerText = upgrades.efficiencyLevel;
+            document.getElementById('cost-eff').innerText = 1000 * Math.pow(2.5, upgrades.efficiencyLevel-1);
+        } else {
+            document.getElementById('efficiency-row').style.display = 'none';
+        }
+
+        if (upgrades.speedLevel >=15 && upgrades.strengthLevel >=15 && upgrades.techLevel >=15) {
+            document.getElementById('supercomp-row').style.display = 'block';
+            document.getElementById('lvl-super').innerText = upgrades.supercompLevel;
+            document.getElementById('cost-super').innerText = 5000 * Math.pow(1.5, upgrades.supercompLevel-1);
+        } else {
+            document.getElementById('supercomp-row').style.display = 'none';
+        }
+
+        document.getElementById('club-money').innerText = Math.floor(player.money);
+        document.getElementById('club-lvl').innerText = club.hqLevel;
+        let hqCost = 1000 + (club.hqLevel-1) * 500;
+        document.getElementById('hq-cost').innerText = hqCost;
+        document.getElementById('stadium-lvl').innerText = club.stadiumLevel;
+        let stadiumCost = Math.floor(1000 * Math.pow(1.1, club.stadiumLevel-1));
+        document.getElementById('stadium-cost').innerText = stadiumCost;
+        document.getElementById('regen-lvl').innerText = club.regenLevel;
+        let regenCost = 1000 * Math.pow(2, club.regenLevel-1);
+        document.getElementById('regen-cost').innerText = regenCost;
+
+        document.getElementById('scout-lvl').innerText = club.scoutLevel;
+        let scoutCost = 100 * Math.pow(1.5, club.scoutLevel-1);
+        document.getElementById('scout-cost').innerText = Math.floor(scoutCost);
+
+        document.getElementById('hotel-lvl').innerText = club.hotelLevel;
+        let hotelCost = 10000 * Math.pow(1.75, club.hotelLevel-1);
+        document.getElementById('hotel-cost').innerText = Math.floor(hotelCost);
+
+        document.getElementById('prep-camp-left').innerText = season.prepCampLeft;
+        document.getElementById('comp-camp-left').innerText = season.compCampLeft;
+
+        let maxSum = getMaxEnergySum();
+        document.getElementById('max-energy').innerText = maxSum;
+        document.getElementById('max-sum').innerText = maxSum;
+        updateInjuryRisk();
+    }
+
+    function updateInjuryRisk() {
+        let total = trainingAlloc.spd + trainingAlloc.str + trainingAlloc.tec;
+        let maxSum = getMaxEnergySum();
+        if (total > 100) {
+            let risk = (total - 100) * 2;
+            document.getElementById('injury-risk').innerHTML = `⚠️ Ryzyko kontuzji: ${risk.toFixed(0)}%`;
+        } else {
+            document.getElementById('injury-risk').innerHTML = '';
+        }
+    }
+
+    function updateLeague() {
+        // Liga na podstawie rekordu życiowego
+        if (player.record < 6.5) player.league = 5;
+        else if (player.record < 7.0) player.league = 4;
+        else if (player.record < 7.5) player.league = 3;
+        else if (player.record < 8.0) player.league = 2;
+        else player.league = 1;
+    }
+
+    function checkAchievements() {
+        if (player.record >= 7.0) player.achievements.mp = true;
+        if (player.record >= 7.9) player.achievements.eu = true;
+        if (player.record >= 8.2) player.achievements.wc = true;
+        if (player.record >= 8.2 && season.year % 4 === 0) player.achievements.olympic = true;
+    }
+
+    // ---------- Zawody ligowe z wiatrem ----------
+    function runCompetition() {
+        let rivalsCount = 19;
+        let leagueRanges = {
+            5: [4.8, 6.5],
+            4: [6.3, 7.1],
+            3: [6.9, 7.6],
+            2: [7.4, 8.1],
+            1: [7.9, 8.9]
+        };
+        let range = leagueRanges[player.league] || [5.0, 7.0];
+        let rivals = [];
+        for (let i=0; i<rivalsCount; i++) {
+            let r = range[0] + Math.random() * (range[1]-range[0]);
+            rivals.push(r);
+        }
+        let myResultObj = generateJumpWithWind(false, true, null, 'league');
+        let myResult = myResultObj.jump;
+        if (season.campBonus && season.campBonus.type === 'meet') {
+            myResult += 0.10 * getHotelBonus();
+            season.campBonus = null;
+        }
+        let bestMy = Math.max(myResult, generateJumpWithWind(false, true, null, 'league').jump, generateJumpWithWind(false, true, null, 'league').jump);
+        if (bestMy > player.bestThisSeason) player.bestThisSeason = bestMy;
+
+        let bestRivals = rivals.map(r => {
+            let wind = generateWind('league');
+            let jump = r + wind * 0.1;
+            return Math.max(jump, jump+0.1*Math.random(), jump-0.05*Math.random());
+        });
+
+        let all = [bestMy, ...bestRivals];
+        all.sort((a,b)=>b-a);
+        let position = all.indexOf(bestMy) + 1;
+
+        // Jeśli wygrana, zwiększ licznik
+        if (position === 1) player.totalWins++;
+
+        let stadiumMultiplier = 1 + (club.stadiumLevel - 1) * 0.01;
+        let prize = 0;
+        if (player.league === 5) prize = 100 + (20-position)*10;
+        else if (player.league === 4) prize = 300 + (20-position)*15;
+        else if (player.league === 3) prize = 600 + (20-position)*20;
+        else if (player.league === 2) prize = 1000 + (20-position)*50;
+        else if (player.league === 1) prize = 3000 + (20-position)*100;
+        prize = Math.max(0, prize) * stadiumMultiplier;
+        player.money += prize;
+
+        if (bestMy > player.record) {
+            player.record = bestMy;
+            updateLeague();
+            checkAchievements();
+        }
+
+        document.getElementById('comp-details').innerHTML = `<div>🏅 Twoje miejsce: ${position}</div><div>📏 wynik: ${bestMy.toFixed(2)} m</div>`;
+        document.getElementById('comp-result').innerHTML = `💰 Nagroda: ${Math.floor(prize)} zł`;
+        document.getElementById('wind-info-comp').innerHTML = `🌬️ Wiatr w zawodach: ${myResultObj.wind.toFixed(1)} m/s (wpływ na skok)`;
+
+        if (season.phase === 'competition') {
+            season.compMeetsLeft--;
+        }
+        checkAllAchievements(); // sprawdź osiągnięcia
+        saveGame();
+        updateUI();
+    }
+
+    // ---------- Mistrzostwa z flagami i nazwiskami ----------
+    function startChampionship(type) {
+        let ranges = {
+            mp: [6.8, 8.10],
+            eu: [7.5, 8.50],
+            wc: [7.8, 8.90],
+            olympic: [7.8, 8.90]
+        };
+        let r = ranges[type] || [7.0, 8.5];
+        let athletes = [];
+        for (let i=0; i<20; i++) {
+            let basePotential = r[0] + Math.random() * (r[1]-r[0]);
+            let athleteData;
+            if (i === 0) {
+                athleteData = { name: player.firstName + ' ' + player.lastName, flag: '🇵🇱' };
+            } else {
+                athleteData = getRandomAthleteNameAndFlag(type);
+            }
+            athletes.push({
+                name: athleteData.name,
+                flag: athleteData.flag,
+                potential: basePotential,
+                results: [],
+                best: 0,
+                isPlayer: (i === 0)
+            });
+        }
+
+        currentChamp = {
+            type: type,
+            athletes: athletes,
+            round: 'qual',
+            attempt: 0,
+            finalAttempt: 0,
+            finalists: [],
+        };
+        showChampUI();
+        showScreen('championship-screen');
+    }
+
+    function showChampUI() {
+        let title = '';
+        if (currentChamp.type === 'mp') title = '🇵🇱 MISTRZOSTWA POLSKI (max 8.10)';
+        if (currentChamp.type === 'eu') title = '🇪🇺 MISTRZOSTWA EUROPY  ·  Europejskie Nadzieje (max 8.50)';
+        if (currentChamp.type === 'wc') title = '🌍 MISTRZOSTWA ŚWIATA  ·  Światowe Nazwiska (max 8.90)';
+        if (currentChamp.type === 'olympic') title = '🥇 IGRZYSKA OLIMPIJSKIE  ·  Światowe Nazwiska (max 8.90)';
+        document.getElementById('champ-title').innerHTML = title;
+        
+        let sortedAthletes = [...currentChamp.athletes].sort((a,b) => b.best - a.best);
+        let listHtml = '';
+        sortedAthletes.forEach((a, idx) => {
+            let bestText = a.best > 0 ? a.best.toFixed(2)+'m' : '--';
+            let mark = a.isPlayer ? '👉 ' : '';
+            listHtml += `<div class="athlete-row"><span>${idx+1}. ${mark}<span class="flag-icon">${a.flag}</span>${a.name}</span><span>${bestText}</span></div>`;
+        });
+        document.getElementById('champ-list').innerHTML = listHtml;
+
+        let roundText = currentChamp.round === 'qual' ? 'eliminacje' : 'finał';
+        let attemptNr = currentChamp.round === 'qual' ? (currentChamp.attempt+1) : (currentChamp.finalAttempt+1);
+        document.getElementById('champ-round').innerText = roundText;
+        document.getElementById('champ-attempt-nr').innerText = attemptNr + '/3';
+        document.getElementById('wind-info').innerText = '?';
+    }
+
+    function makeAllJumps() {
+        if (currentChamp.round === 'qual' && currentChamp.attempt >= 3) {
+            let sorted = [...currentChamp.athletes].map((a,idx) => ({ idx, best: a.best })).sort((x,y) => y.best - x.best);
+            let finalistIndices = sorted.slice(0, 8).map(s => s.idx);
+            currentChamp.finalists = finalistIndices;
+            currentChamp.round = 'final';
+            currentChamp.finalAttempt = 0;
+            showChampUI();
+            return;
+        }
+        if (currentChamp.round === 'final' && currentChamp.finalAttempt >= 3) {
+            finishChampionship();
+            return;
+        }
+
+        let athletesToJump = currentChamp.round === 'qual' 
+            ? currentChamp.athletes 
+            : currentChamp.athletes.filter((_,idx) => currentChamp.finalists.includes(idx));
+
+        let windInfo = '';
+        athletesToJump.forEach(a => {
+            let result;
+            if (a.isPlayer) {
+                result = generateJumpWithWind(false, true, null, currentChamp.type);
+            } else {
+                result = generateJumpWithWind(false, false, a.potential, currentChamp.type);
+            }
+            a.results.push(result.jump);
+            if (result.jump > a.best) a.best = result.jump;
+            if (a.isPlayer) windInfo = `🌬️ ${result.wind > 0 ? '+' : ''}${result.wind.toFixed(1)} m/s`;
+        });
+
+        if (currentChamp.round === 'qual') {
+            currentChamp.attempt++;
+        } else {
+            currentChamp.finalAttempt++;
+        }
+
+        let sortedAthletes = [...currentChamp.athletes].sort((a,b) => b.best - a.best);
+        let listHtml = '';
+        sortedAthletes.forEach((a, idx) => {
+            let bestText = a.best > 0 ? a.best.toFixed(2)+'m' : '--';
+            let mark = a.isPlayer ? '👉 ' : '';
+            listHtml += `<div class="athlete-row"><span>${idx+1}. ${mark}<span class="flag-icon">${a.flag}</span>${a.name}</span><span>${bestText}</span></div>`;
+        });
+        document.getElementById('champ-list').innerHTML = listHtml;
+
+        let roundText = currentChamp.round === 'qual' ? 'eliminacje' : 'finał';
+        let attemptNr = currentChamp.round === 'qual' ? (currentChamp.attempt+1) : (currentChamp.finalAttempt+1);
+        document.getElementById('champ-round').innerText = roundText;
+        document.getElementById('champ-attempt-nr').innerText = attemptNr + '/3';
+        document.getElementById('wind-info').innerText = windInfo || 'brak wiatru';
+        
+        let playerAthlete = currentChamp.athletes.find(a => a.isPlayer);
+        let lastJump = playerAthlete.results.length > 0 ? playerAthlete.results[playerAthlete.results.length-1] : null;
+        if (lastJump !== null) {
+            let jumpText = lastJump === 0 ? 'X (spalony)' : lastJump.toFixed(2) + ' m';
+            document.getElementById('champ-last-jump').innerHTML = `Twój ostatni skok: ${jumpText}`;
+        }
+
+        if (currentChamp.round === 'qual' && currentChamp.attempt >= 3) {
+            setTimeout(() => { makeAllJumps(); }, 200);
+        }
+        if (currentChamp.round === 'final' && currentChamp.finalAttempt >= 3) {
+            setTimeout(() => { finishChampionship(); }, 200);
+        }
+    }
+
+    function finishChampionship() {
+        let athletes = currentChamp.athletes;
+        athletes.sort((a,b) => b.best - a.best);
+        let myPosition = athletes.findIndex(a => a.isPlayer) + 1;
+        let type = currentChamp.type;
+        let myAge = player.age;
+
+        // Aktualizacja medali
+        if (myPosition === 1) {
+            medalsDetail[type].gold++;
+        } else if (myPosition === 2) {
+            medalsDetail[type].silver++;
+        } else if (myPosition === 3) {
+            medalsDetail[type].bronze++;
+        }
+
+        let basePrize = 0;
+        if (type === 'mp') basePrize = 1000 + (20-myPosition)*50;
+        else if (type === 'eu') basePrize = 2000 + (20-myPosition)*100;
+        else if (type === 'wc') basePrize = 6000 + (20-myPosition)*200;
+        else if (type === 'olympic') basePrize = 9000 + (20-myPosition)*300;
+        
+        // Nagroda x2
+        basePrize *= 2;
+
+        let stadiumMultiplier = 1 + (club.stadiumLevel - 1) * 0.01;
+        player.money += basePrize * stadiumMultiplier;
+
+        let bestJump = athletes.find(a => a.isPlayer).best;
+        if (bestJump > player.record) {
+            player.record = bestJump;
+            updateLeague();
+            checkAchievements();
+        }
+
+        alert(`Mistrzostwa zakończone! Twoje miejsce: ${myPosition}. Nagroda: ${Math.floor(basePrize * stadiumMultiplier)} zł`);
+        checkAllAchievements(); // sprawdź osiągnięcia
+        saveGame();
+        
+        if (season.championshipQueue.length > 0) {
+            let nextType = season.championshipQueue.shift();
+            startChampionship(nextType);
+        } else {
+            // Koniec sezonu mistrzowskiego, przejście do następnego roku
+            player.age++;
+            season.phase = 'preparation';
+            season.prepTrainLeft = 4;
+            season.prepCampLeft = 2;
+            season.campBonus = null;
+            season.year++;
+            player.money += club.hqLevel * 1000;
+            showScreen('main-menu');
+            updateUI();
+        }
+    }
+
+    // ---------- Trening z superkompensacją i kontuzjami ----------
+    function performTraining() {
+        if (season.phase === 'preparation' && season.prepTrainLeft <= 0) {
+            alert('Nie masz już treningów w fazie przygotowawczej.');
+            return;
+        }
+        if (season.phase === 'competition' && season.compTrainLeft <= 0) {
+            alert('Nie masz już treningów w fazie startowej.');
+            return;
+        }
+        if (season.phase === 'championship') {
+            alert('W sezonie mistrzowskim nie trenujesz.');
+            return;
+        }
+
+        let total = trainingAlloc.spd + trainingAlloc.str + trainingAlloc.tec;
+        let maxSum = getMaxEnergySum();
+        if (total > maxSum + 0.1) { alert(`Suma energii nie może przekraczać ${maxSum}%`); return; }
+        if (total === 0) { alert('Musisz przeznaczyć choć trochę energii'); return; }
+
+        let spdEffBase = 1 + (upgrades.speedLevel-1)*0.01 + (upgrades.versatileLevel-1)*0.01;
+        let strEffBase = 1 + (upgrades.strengthLevel-1)*0.01 + (upgrades.versatileLevel-1)*0.01;
+        let tecEffBase = 1 + (upgrades.techLevel-1)*0.01 + (upgrades.versatileLevel-1)*0.01;
+
+        let spdPenalty = getTrainingEfficiency(player.speed);
+        let strPenalty = getTrainingEfficiency(player.strength);
+        let tecPenalty = getTrainingEfficiency(player.technique);
+
+        let gainSpd = (trainingAlloc.spd * 0.04) * spdEffBase * spdPenalty;
+        let gainStr = (trainingAlloc.str * 0.04) * strEffBase * strPenalty;
+        let gainTec = (trainingAlloc.tec * 0.04) * tecEffBase * tecPenalty;
+
+        if (season.campBonus && season.campBonus.type === 'train') {
+            gainSpd *= 1.2 * getHotelBonus();
+            gainStr *= 1.2 * getHotelBonus();
+            gainTec *= 1.2 * getHotelBonus();
+            season.campBonus = null;
+        }
+
+        let injuryMessage = '';
+        if (total > 100) {
+            let risk = (total - 100) * 2;
+            if (Math.random() * 100 < risk) {
+                let rand = Math.random();
+                let injuryType;
+                if (rand < 0.5) injuryType = 'lekka';
+                else if (rand < 0.85) injuryType = 'średnia';
+                else injuryType = 'ciężka';
+                let multiplier;
+                switch(injuryType) {
+                    case 'lekka': multiplier = 0.95; injuryMessage = 'Lekka kontuzja! -5% statystyk.'; break;
+                    case 'średnia': multiplier = 0.90; injuryMessage = 'Średnia kontuzja! -10% statystyk.'; break;
+                    case 'ciężka': multiplier = 0.80; injuryMessage = 'Ciężka kontuzja! -20% statystyk.'; break;
+                }
+                player.speed *= multiplier;
+                player.strength *= multiplier;
+                player.technique *= multiplier;
+            }
+        }
+
+        player.speed += gainSpd;
+        player.strength += gainStr;
+        player.technique += gainTec;
+        player.trainingsCount++; // zwiększ licznik treningów
+
+        let deltaFatigue = total - 90;
+        let regenBonus = Math.min(club.regenLevel - 1, 10);
+        deltaFatigue = Math.max(deltaFatigue - regenBonus, -30);
+
+        player.fatigue = Math.min(100, Math.max(0, player.fatigue + deltaFatigue));
+
+        if (season.phase === 'preparation') {
+            season.prepTrainLeft--;
+        } else {
+            season.compTrainLeft--;
+        }
+
+        checkAllAchievements(); // sprawdź osiągnięcia
+        saveGame();
+        updateUI();
+        let msg = `Trening zakończony. +${gainSpd.toFixed(2)} ⚡, +${gainStr.toFixed(2)} 💪, +${gainTec.toFixed(2)} 📐. Zmęczenie zmieniło się o ${deltaFatigue > 0 ? '+' : ''}${deltaFatigue.toFixed(1)}%.`;
+        if (injuryMessage) msg += ' ' + injuryMessage;
+        alert(msg);
+    }
+
+    // ---------- Faza sezonu i emerytura ----------
+    function nextPhase() {
+        if (player.age >= 35) {
+            alert('Twój zawodnik kończy karierę (35 lat). Tworzymy nowego! Budynki pozostają.');
+            let startPkt = getStartPoints();
+            player = {
+                firstName: 'Nowy',
+                lastName: 'Zawodnik',
+                age: 20,
+                speed: 1,
+                strength: 1,
+                technique: 1,
+                money: player.money,
+                record: 0,
+                fatigue: 0,
+                achievements: { mp: false, eu: false, wc: false, olympic: false },
+                league: 5,
+                lastResult: 0,
+                bestThisSeason: 0,
+                nick: player.nick,
+                totalWins: 0,
+                trainingsCount: 0,
+                totalSpent: player.totalSpent // wydatki pozostają? Można też zresetować, ale lepiej niech zostaną
+            };
+            season = {
+                phase: 'preparation',
+                prepTrainLeft: 4,
+                prepCampLeft: 2,
+                compTrainLeft: 2,
+                compMeetsLeft: 5,
+                compCampLeft: 2,
+                campBonus: null,
+                year: 1,
+                championshipQueue: []
+            };
+            creationState.spd = 1;
+            creationState.str = 1;
+            creationState.tec = 1;
+            creationState.points = startPkt;
+            document.getElementById('points-total').innerText = startPkt;
+            document.getElementById('points-left').innerText = startPkt;
+            document.getElementById('first-name').value = 'Michał';
+            document.getElementById('last-name').value = 'Kowalski';
+            document.getElementById('spd-val').innerText = 1;
+            document.getElementById('str-val').innerText = 1;
+            document.getElementById('tec-val').innerText = 1;
+            saveGame();
+            updateUI();
+            showScreen('create-screen');
+            return;
+        }
+
+        if (season.phase === 'preparation') {
+            if (season.prepTrainLeft > 0 || season.prepCampLeft > 0) {
+                if (!confirm('Masz niewykorzystane treningi/obozy. Czy na pewno przejść dalej?')) return;
+            }
+            season.phase = 'competition';
+            season.compTrainLeft = 2;
+            season.compMeetsLeft = 5;
+            season.compCampLeft = 2;
+            season.campBonus = null;
+            player.money += club.hqLevel * 1000;
+            player.bestThisSeason = 0; // reset na nowy sezon startowy
+        } 
+        else if (season.phase === 'competition') {
+            // Sprawdzenie spadku ligi
+            let leagueMin = {
+                5: 4.8,
+                4: 6.3,
+                3: 6.9,
+                2: 7.4,
+                1: 7.9
+            };
+            if (player.bestThisSeason < leagueMin[player.league] && player.league < 5) {
+                player.league++;
+                alert(`Słabe wyniki w sezonie! Spadasz do ligi ${player.league}.`);
+            }
+
+            // Ustalenie kolejki mistrzostw - używamy player.bestThisSeason zamiast player.record
+            let queue = [];
+            // MP co roku
+            if (player.bestThisSeason >= 6.9) queue.push('mp');
+            // Rotacja ME/MŚ/IO
+            if (player.bestThisSeason >= 7.9) {
+                if (player.age === 23 || player.age === 27 || player.age === 31) {
+                    if (player.bestThisSeason >= 8.2) queue.push('olympic');
+                } else if (player.age % 2 === 0) {
+                    if (player.bestThisSeason >= 8.2) queue.push('wc');
+                } else {
+                    queue.push('eu');
+                }
+            }
+
+            if (queue.length > 0) {
+                season.phase = 'championship';
+                season.championshipQueue = queue;
+                alert(`Rozpoczynasz sezon mistrzowski! Kwalifikacje: ${queue.join(', ')}`);
+                startChampionship(queue[0]);
+                season.championshipQueue = queue.slice(1);
+                return;
+            } else {
+                player.age++;
+                season.phase = 'preparation';
+                season.prepTrainLeft = 4;
+                season.prepCampLeft = 2;
+                season.campBonus = null;
+                season.year++;
+                player.money += club.hqLevel * 1000;
+            }
+        }
+        checkAllAchievements(); // np. za liczbę sezonów
+        saveGame();
+        updateUI();
+        showScreen('main-menu');
+    }
+
+    function useCamp(type) {
+        if (type === 'prep' && season.prepCampLeft > 0) {
+            season.campBonus = { type: 'train', value: 0.2 };
+            season.prepCampLeft--;
+        } else if (type === 'comp' && season.compCampLeft > 0) {
+            season.campBonus = { type: 'meet', value: 0.1 };
+            season.compCampLeft--;
+        } else {
+            alert('Brak obozów tego typu');
+            return;
+        }
+        saveGame();
+        updateUI();
+        alert('Obóz zorganizowany! Bonus aktywowany.');
+    }
+
+    // ---------- Udostępnianie statystyk ----------
+    function shareStats() {
+        let nick = player.nick || 'Anonim';
+        let text = `📊 Statystyki gracza ${nick}:\n`;
+        text += `🏅 Rekord życiowy: ${player.record.toFixed(2)} m\n`;
+        text += `📋 Liga: ${player.league}\n`;
+        text += `🇵🇱 MP: 🥇${medalsDetail.mp.gold} 🥈${medalsDetail.mp.silver} 🥉${medalsDetail.mp.bronze}\n`;
+        text += `🇪🇺 ME: 🥇${medalsDetail.eu.gold} 🥈${medalsDetail.eu.silver} 🥉${medalsDetail.eu.bronze}\n`;
+        text += `🌍 MŚ: 🥇${medalsDetail.wc.gold} 🥈${medalsDetail.wc.silver} 🥉${medalsDetail.wc.bronze}\n`;
+        text += `🥇 IO: 🥇${medalsDetail.olympic.gold} 🥈${medalsDetail.olympic.silver} 🥉${medalsDetail.olympic.bronze}\n`;
+        text += `✨ Punkty Chwały: ${gloryPoints}`;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Statystyki skopiowane do schowka! Możesz je wkleić gdzie chcesz.');
+        }).catch(() => {
+            alert('Nie udało się skopiować. Oto tekst:\n' + text);
+        });
+    }
+
+    // ---------- Obsługa widoków ----------
+    const screens = ['start-screen','create-screen','main-menu','training-screen','center-screen','club-screen','records-screen','achievements-screen','competition-screen','championship-screen'];
+    function showScreen(screenId) {
+        screens.forEach(id => document.getElementById(id).classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if (screenId === 'main-menu') updateUI();
+        if (screenId === 'center-screen' || screenId === 'club-screen' || screenId === 'records-screen' || screenId === 'achievements-screen') {
+            updateUI();
+            if (screenId === 'achievements-screen') renderAchievements();
+        }
+    }
+
+    function renderAchievements() {
+        const list = document.getElementById('achievements-list');
+        const glorySpan = document.getElementById('glory-points');
+        glorySpan.innerText = gloryPoints;
+
+        const achList = [
+            { id: '6m', desc: 'Skocz 6m', pts: 10 },
+            { id: '7m', desc: 'Skocz 7m', pts: 15 },
+            { id: '8m', desc: 'Skocz 8m', pts: 20 },
+            { id: '9m', desc: 'Skocz 9m', pts: 30 },
+            { id: 'win1', desc: 'Wygraj zawody ligowe', pts: 10 },
+            { id: 'win10', desc: 'Wygraj 10 razy', pts: 20 },
+            { id: 'win50', desc: 'Wygraj 50 razy', pts: 30 },
+            { id: 'mpMedal', desc: 'Zdobyj medal MP', pts: 15 },
+            { id: 'mpGold', desc: 'Złoty medal MP', pts: 20 },
+            { id: 'euMedal', desc: 'Zdobyj medal ME', pts: 20 },
+            { id: 'euGold', desc: 'Złoty medal ME', pts: 25 },
+            { id: 'wcMedal', desc: 'Zdobyj medal MŚ', pts: 25 },
+            { id: 'wcGold', desc: 'Złoty medal MŚ', pts: 30 },
+            { id: 'ioMedal', desc: 'Zdobyj medal IO', pts: 30 },
+            { id: 'ioGold', desc: 'Złoty medal IO', pts: 40 },
+            { id: 'allGold', desc: 'Złoto we wszystkich imprezach', pts: 50 },
+            { id: 'seasons10', desc: 'Ukończ 10 sezonów', pts: 15 },
+            { id: 'seasons20', desc: 'Ukończ 20 sezonów', pts: 25 },
+            { id: 'train100', desc: 'Wykonaj 100 treningów', pts: 10 },
+            { id: 'train500', desc: 'Wykonaj 500 treningów', pts: 20 },
+            { id: 'spent100k', desc: 'Wydaj 100 000 zł', pts: 15 },
+            { id: 'spent1M', desc: 'Wydaj 1 000 000 zł', pts: 30 },
+            { id: 'stat50', desc: 'Osiągnij poziom 50 w dowolnej umiejętności', pts: 15 },
+            { id: 'stat70', desc: 'Osiągnij poziom 70', pts: 20 },
+            { id: 'stat90', desc: 'Osiągnij poziom 90', pts: 25 },
+            { id: 'stat110', desc: 'Osiągnij poziom 110', pts: 30 },
+            { id: 'medals10', desc: 'Zdobyj 10 medali ogółem', pts: 20 },
+            { id: 'medals30', desc: 'Zdobyj 30 medali', pts: 30 },
+            { id: 'medals50', desc: 'Zdobyj 50 medali', pts: 40 },
+            { id: 'record8_5', desc: 'Rekord życiowy 8.5m', pts: 25 }
+        ];
+
+        let html = '';
+        achList.forEach(a => {
+            let unlocked = achievements[a.id] ? '✅' : '❌';
+            html += `<div class="achievement-item">
+                <span class="achievement-name">${unlocked} ${a.desc}</span>
+                <span class="achievement-points">${a.pts} pkt</span>
+            </div>`;
+        });
+        list.innerHTML = html;
+    }
+
+    // ---------- Inicjalizacja ----------
+    window.onload = function() {
+        // Próba wczytania zapisu
+        if (!loadGame()) {
+            // Brak zapisu – pokazujemy ekran tworzenia po 2 sekundach
+            setTimeout(() => {
+                showScreen('create-screen');
+            }, 2000);
+        } else {
+            // Zapis wczytany, idziemy do menu
+            updateUI();
+            updateSliders();
+            showScreen('main-menu');
+        }
+
+        creationState.points = getStartPoints();
+        document.getElementById('points-total').innerText = creationState.points;
+        document.getElementById('points-left').innerText = creationState.points;
+        document.getElementById('spd-val').innerText = creationState.spd;
+        document.getElementById('str-val').innerText = creationState.str;
+        document.getElementById('tec-val').innerText = creationState.tec;
+
+        function updateCreateUI() {
+            document.getElementById('spd-val').innerText = creationState.spd;
+            document.getElementById('str-val').innerText = creationState.str;
+            document.getElementById('tec-val').innerText = creationState.tec;
+            document.getElementById('points-left').innerText = creationState.points;
+        }
+
+        document.getElementById('add-spd').addEventListener('click', () => {
+            if (creationState.points <= 0) return;
+            // Usunięto limit 20
+            creationState.spd++; creationState.points--;
+            updateCreateUI();
+        });
+        document.getElementById('add-str').addEventListener('click', () => {
+            if (creationState.points <= 0) return;
+            creationState.str++; creationState.points--;
+            updateCreateUI();
+        });
+        document.getElementById('add-tec').addEventListener('click', () => {
+            if (creationState.points <= 0) return;
+            creationState.tec++; creationState.points--;
+            updateCreateUI();
+        });
+
+        document.getElementById('finish-create').addEventListener('click', () => {
+            if (creationState.points !== 0) { alert('Musisz rozdać wszystkie punkty!'); return; }
+            player.speed = creationState.spd;
+            player.strength = creationState.str;
+            player.technique = creationState.tec;
+            player.firstName = document.getElementById('first-name').value || 'Michał';
+            player.lastName = document.getElementById('last-name').value || 'Kowalski';
+            player.nick = document.getElementById('player-nick').value || 'Skoczek';
+            player.record = generateJumpWithWind(true, true, null, 'league').jump;
+            saveGame();
+            updateUI();
+            showScreen('main-menu');
+        });
+
+        document.querySelectorAll('[data-view]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let view = e.target.dataset.view;
+                if (view === 'training') showScreen('training-screen');
+                if (view === 'center') showScreen('center-screen');
+                if (view === 'club') showScreen('club-screen');
+                if (view === 'records') showScreen('records-screen');
+                if (view === 'achievements') showScreen('achievements-screen');
+            });
+        });
+
+        function updateSliders() {
+            let spd = parseInt(document.getElementById('range-spd').value);
+            let str = parseInt(document.getElementById('range-str').value);
+            let tec = parseInt(document.getElementById('range-tec').value);
+            let sum = spd+str+tec;
+            let maxSum = getMaxEnergySum();
+            if (sum > maxSum) {
+                let excess = sum - maxSum;
+                if (spd >= str && spd >= tec) spd -= excess;
+                else if (str >= spd && str >= tec) str -= excess;
+                else tec -= excess;
+                document.getElementById('range-spd').value = spd;
+                document.getElementById('range-str').value = str;
+                document.getElementById('range-tec').value = tec;
+            }
+            trainingAlloc = { spd, str, tec };
+            document.getElementById('train-spd').innerText = spd;
+            document.getElementById('train-str').innerText = str;
+            document.getElementById('train-tec').innerText = tec;
+            document.getElementById('train-sum').innerText = spd+str+tec;
+            updateInjuryRisk();
+        }
+        document.getElementById('range-spd').addEventListener('input', updateSliders);
+        document.getElementById('range-str').addEventListener('input', updateSliders);
+        document.getElementById('range-tec').addEventListener('input', updateSliders);
+
+        document.getElementById('save-profile1').addEventListener('click', () => {
+            savedProfiles[0] = { ...trainingAlloc };
+            alert('Zapisano Profil 1');
+        });
+        document.getElementById('save-profile2').addEventListener('click', () => {
+            savedProfiles[1] = { ...trainingAlloc };
+            alert('Zapisano Profil 2');
+        });
+        document.getElementById('save-profile3').addEventListener('click', () => {
+            savedProfiles[2] = { ...trainingAlloc };
+            alert('Zapisano Profil 3');
+        });
+        document.getElementById('load-profile1').addEventListener('click', () => {
+            let p = savedProfiles[0];
+            document.getElementById('range-spd').value = p.spd;
+            document.getElementById('range-str').value = p.str;
+            document.getElementById('range-tec').value = p.tec;
+            updateSliders();
+        });
+        document.getElementById('load-profile2').addEventListener('click', () => {
+            let p = savedProfiles[1];
+            document.getElementById('range-spd').value = p.spd;
+            document.getElementById('range-str').value = p.str;
+            document.getElementById('range-tec').value = p.tec;
+            updateSliders();
+        });
+        document.getElementById('load-profile3').addEventListener('click', () => {
+            let p = savedProfiles[2];
+            document.getElementById('range-spd').value = p.spd;
+            document.getElementById('range-str').value = p.str;
+            document.getElementById('range-tec').value = p.tec;
+            updateSliders();
+        });
+
+        document.getElementById('do-training').addEventListener('click', performTraining);
+        document.getElementById('back-to-menu').addEventListener('click', ()=>showScreen('main-menu'));
+
+        document.getElementById('camp-train-btn').addEventListener('click', ()=>{
+            if (season.phase === 'preparation' && season.prepCampLeft > 0) useCamp('prep');
+            else if (season.phase === 'competition' && season.prepCampLeft > 0) useCamp('prep');
+            else alert('Brak obozów treningowych');
+        });
+
+        document.getElementById('camp-meet-btn').addEventListener('click', ()=>{
+            if (season.phase === 'competition' && season.compCampLeft > 0) useCamp('comp');
+            else alert('Brak obozów startowych');
+        });
+
+        function buyUpgrade(stat) {
+            let baseCost = 100 * Math.pow(2, upgrades[stat+'Level']-1);
+            let eff = upgrades.efficiencyLevel;
+            let cost = Math.floor(baseCost / (2 * eff));
+            if (player.money < cost) { alert('Za mało pieniędzy'); return; }
+            player.money -= cost;
+            player.totalSpent += cost; // do osiągnięć
+            upgrades[stat+'Level']++;
+            saveGame();
+            updateUI();
+        }
+        document.getElementById('buy-spd').addEventListener('click', ()=>buyUpgrade('speed'));
+        document.getElementById('buy-str').addEventListener('click', ()=>buyUpgrade('strength'));
+        document.getElementById('buy-tec').addEventListener('click', ()=>buyUpgrade('tech'));
+
+        document.getElementById('buy-vers').addEventListener('click', ()=>{
+            let cost = 500 * Math.pow(2, upgrades.versatileLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            upgrades.versatileLevel++;
+            saveGame();
+            updateUI();
+        });
+
+        document.getElementById('buy-eff').addEventListener('click', ()=>{
+            let cost = 1000 * Math.pow(2.5, upgrades.efficiencyLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            upgrades.efficiencyLevel++;
+            saveGame();
+            updateUI();
+        });
+
+        document.getElementById('buy-super').addEventListener('click', ()=>{
+            let cost = 5000 * Math.pow(1.5, upgrades.supercompLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            upgrades.supercompLevel++;
+            saveGame();
+            updateUI();
+        });
+
+        document.getElementById('back-menu').addEventListener('click', ()=>showScreen('main-menu'));
+
+        document.getElementById('upgrade-hq').addEventListener('click', ()=>{
+            let cost = 1000 + (club.hqLevel-1)*500;
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            club.hqLevel++;
+            saveGame();
+            updateUI();
+        });
+        document.getElementById('upgrade-stadium').addEventListener('click', ()=>{
+            let cost = Math.floor(1000 * Math.pow(1.1, club.stadiumLevel-1));
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            club.stadiumLevel++;
+            saveGame();
+            updateUI();
+        });
+        document.getElementById('upgrade-regen').addEventListener('click', ()=>{
+            let cost = 1000 * Math.pow(2, club.regenLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            club.regenLevel++;
+            saveGame();
+            updateUI();
+        });
+        document.getElementById('upgrade-scout').addEventListener('click', ()=>{
+            let cost = 100 * Math.pow(1.5, club.scoutLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            club.scoutLevel++;
+            saveGame();
+            updateUI();
+        });
+        document.getElementById('upgrade-hotel').addEventListener('click', ()=>{
+            let cost = 10000 * Math.pow(1.75, club.hotelLevel-1);
+            if (player.money < cost) { alert('Za mało'); return; }
+            player.money -= cost;
+            player.totalSpent += cost;
+            club.hotelLevel++;
+            saveGame();
+            updateUI();
+        });
+
+        document.getElementById('back-menu-club').addEventListener('click', ()=>showScreen('main-menu'));
+        document.getElementById('back-menu-records').addEventListener('click', ()=>showScreen('main-menu'));
+        document.getElementById('back-menu-achievements').addEventListener('click', ()=>showScreen('main-menu'));
+
+        document.getElementById('next-phase-btn').addEventListener('click', ()=>{
+            if (season.phase === 'competition' && season.compMeetsLeft > 0) {
+                showScreen('competition-screen');
+                document.getElementById('comp-details').innerHTML = 'Liga: '+player.league+', pozostało '+season.compMeetsLeft+' startów';
+                document.getElementById('comp-result').innerHTML = '';
+                document.getElementById('wind-info-comp').innerHTML = '';
+            } else {
+                nextPhase();
+            }
+        });
+
+        document.getElementById('simulate-competition').addEventListener('click', ()=>{
+            if (season.phase !== 'competition' || season.compMeetsLeft <= 0) {
+                alert('Brak zaplanowanych zawodów w tej fazie');
+                showScreen('main-menu');
+                return;
+            }
+            runCompetition();
+            if (season.compMeetsLeft <= 0) {
+                document.getElementById('back-from-comp').click();
+            }
+        });
+        document.getElementById('back-from-comp').addEventListener('click', ()=>showScreen('main-menu'));
+
+        document.getElementById('champ-jump-btn').addEventListener('click', makeAllJumps);
+        document.getElementById('back-from-champ').addEventListener('click', ()=> {
+            if(confirm('Przerwać mistrzostwa?')) showScreen('main-menu');
+        });
+
+        document.getElementById('share-stats-btn').addEventListener('click', shareStats);
+
+        updateUI();
+    };
+})();
+</script>
+</body>
+</html>
